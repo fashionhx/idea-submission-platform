@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polls - Real-Time Voting</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary: #f59e0b;
+            --primary-light: #fef3c7;
+            --success: #10b981;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            box-shadow: 0 8px 16px rgba(245, 158, 11, 0.12);
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary:hover {
+            background: #d97706;
+            transform: scale(1.02);
+        }
+        
+        .btn-secondary {
+            background: var(--primary-light);
+            color: var(--primary);
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        
+        .btn-secondary:hover {
+            background: #fed7aa;
+        }
+        
+        .option-btn {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+        
+        .option-btn:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+        
+        .option-btn.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.4s ease;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        
+        .badge-green {
+            background: #d1fae5;
+            color: var(--success);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px rgba(0,0,0,0.2);
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+        
+        .option-input-group {
+            position: relative;
+            margin-bottom: 12px;
+        }
+        
+        .remove-option {
+            position: absolute;
+            right: 8px;
+            top: 8px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .admin-link {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.3s;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .admin-link:hover {
+            transform: scale(1.1);
+            background: #d97706;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b border-gray-100">
+            <div class="max-w-4xl mx-auto px-4 py-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-900">📊 Live Polls</h1>
+                        <p class="text-gray-500 mt-1">Vote on questions and see results in real-time</p>
+                    </div>
+                    <button class="btn-primary" onclick="openCreateModal()">+ Create Poll</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-4xl mx-auto px-4 py-8">
+            <!-- Polls Container -->
+            <div id="pollsContainer">
+                <!-- Polls will be rendered here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="text-center py-12">
+                <p class="text-gray-500 text-lg">No polls yet. Create the first one!</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create Poll Modal -->
+    <div id="createModal" class="modal">
+        <div class="modal-content">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Create a Poll</h2>
+            <form id="pollForm" onsubmit="submitPoll(event)">
+                <div>
+                    <label class="block text-sm font-600 text-gray-700 mb-2">Poll Question</label>
+                    <input type="text" id="question" required placeholder="What would you like to ask?">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-600 text-gray-700 mb-2">Options</label>
+                    <div id="optionsContainer">
+                        <div class="option-input-group">
+                            <input type="text" class="poll-option" placeholder="Option 1" required>
+                        </div>
+                        <div class="option-input-group">
+                            <input type="text" class="poll-option" placeholder="Option 2" required>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn-secondary w-full" onclick="addOption()">+ Add Option</button>
+                </div>
+
+                <div class="flex gap-3 mt-6">
+                    <button type="submit" class="btn-primary flex-1">Create Poll</button>
+                    <button type="button" class="btn-secondary flex-1" onclick="closeCreateModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Link -->
+    <a href="admin.html" class="admin-link" title="Admin Dashboard">⚙️</a>
+
+    <script>
+        const STATE_KEY = 'polls_app_data';
+
+        function getState() {
+            const data = localStorage.getItem(STATE_KEY);
+            return data ? JSON.parse(data) : { polls: [], votes: {} };
+        }
+
+        function setState(state) {
+            localStorage.setItem(STATE_KEY, JSON.stringify(state));
+        }
+
+        function openCreateModal() {
+            document.getElementById('createModal').classList.add('active');
+        }
+
+        function closeCreateModal() {
+            document.getElementById('createModal').classList.remove('active');
+            document.getElementById('pollForm').reset();
+            document.getElementById('optionsContainer').innerHTML = `
+                <div class="option-input-group">
+                    <input type="text" class="poll-option" placeholder="Option 1" required>
+                </div>
+                <div class="option-input-group">
+                    <input type="text" class="poll-option" placeholder="Option 2" required>
+                </div>
+            `;
+        }
+
+        function addOption() {
+            const container = document.getElementById('optionsContainer');
+            const count = container.children.length + 1;
+            const group = document.createElement('div');
+            group.className = 'option-input-group';
+            group.innerHTML = `
+                <input type="text" class="poll-option" placeholder="Option ${count}">
+                <button type="button" class="remove-option" onclick="this.parentElement.remove()">×</button>
+            `;
+            container.appendChild(group);
+        }
+
+        function submitPoll(event) {
+            event.preventDefault();
+            const state = getState();
+
+            const options = Array.from(document.querySelectorAll('.poll-option'))
+                .map(input => input.value.trim())
+                .filter(val => val);
+
+            if (options.length < 2) {
+                alert('Please provide at least 2 options');
+                return;
+            }
+
+            const poll = {
+                id: Date.now().toString(),
+                question: document.getElementById('question').value,
+                options: options.map(opt => ({ text: opt, votes: 0 })),
+                createdAt: new Date().toISOString()
+            };
+
+            state.polls.unshift(poll);
+            setState(state);
+            closeCreateModal();
+            renderPolls();
+        }
+
+        function renderPolls() {
+            const state = getState();
+            const container = document.getElementById('pollsContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            container.innerHTML = '';
+
+            if (state.polls.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+
+            state.polls.forEach(poll => {
+                const totalVotes = poll.options.reduce((sum, opt) => sum + opt.votes, 0);
+                const userVote = state.votes[poll.id];
+
+                const card = document.createElement('div');
+                card.className = 'card p-8 mb-6';
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-6">
+                        <h3 class="text-2xl font-bold text-gray-900 flex-1">${poll.question}</h3>
+                        <span class="badge-green">${totalVotes} votes</span>
+                    </div>
+
+                    <div class="space-y-4" id="options-${poll.id}">
+                        ${poll.options.map((option, idx) => {
+                            const percentage = totalVotes > 0 ? Math.round((option.votes / totalVotes) * 100) : 0;
+                            const isSelected = userVote === idx;
+                            return `
+                                <button 
+                                    class="option-btn ${isSelected ? 'selected' : ''}"
+                                    onclick="vote('${poll.id}', ${idx})"
+                                    style="display: block; padding: 16px; text-align: left; width: 100%;"
+                                >
+                                    <div class="flex justify-between items-center">
+                                        <span class="font-medium">${option.text}</span>
+                                        <span class="text-sm font-bold">${percentage}%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: ${percentage}%"></div>
+                                    </div>
+                                    <div class="text-xs text-gray-500 mt-2">${option.votes} vote${option.votes !== 1 ? 's' : ''}</div>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <div class="mt-4 text-xs text-gray-400">
+                        Created ${new Date(poll.createdAt).toLocaleDateString()}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function vote(pollId, optionIdx) {
+            const state = getState();
+            const poll = state.polls.find(p => p.id === pollId);
+            if (!poll) return;
+
+            const userId = getCurrentUser();
+
+            if (state.votes[pollId] === optionIdx) {
+                delete state.votes[pollId];
+                poll.options[optionIdx].votes--;
+            } else {
+                if (state.votes[pollId] !== undefined) {
+                    poll.options[state.votes[pollId]].votes--;
+                }
+                state.votes[pollId] = optionIdx;
+                poll.options[optionIdx].votes++;
+            }
+
+            setState(state);
+            renderPolls();
+        }
+
+        function getCurrentUser() {
+            let userId = localStorage.getItem('poll_user_id');
+            if (!userId) {
+                userId = 'user_' + Date.now();
+                localStorage.setItem('poll_user_id', userId);
+            }
+            return userId;
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('createModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('createModal')) {
+                closeCreateModal();
+            }
+        });
+
+        // Initial render
+        renderPolls();
+    </script>
+</body>
+</html>

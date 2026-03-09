@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Ideas Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #dbeafe;
+            --danger: #ef4444;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #f0f9ff 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .stat-box {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            color: #6b7280;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        th {
+            background: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        tr:hover {
+            background: #f9fafb;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-blue {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        
+        .badge-green {
+            background: #d1fae5;
+            color: #10b981;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b border-gray-100">
+            <div class="max-w-6xl mx-auto px-4 py-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-900">⚙️ Admin Dashboard</h1>
+                        <p class="text-gray-500 mt-1">Manage all submissions</p>
+                    </div>
+                    <a href="index.html" class="btn-primary">← Back to Ideas</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-6xl mx-auto px-4 py-8">
+            <!-- Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="stat-box">
+                    <div class="stat-number" id="totalIdeas">0</div>
+                    <div class="stat-label">Total Ideas</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="totalVotes">0</div>
+                    <div class="stat-label">Total Votes</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="topCategory">-</div>
+                    <div class="stat-label">Top Category</div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="mb-6 flex gap-3">
+                <button class="btn-primary" onclick="exportData()">📥 Export as CSV</button>
+                <button class="btn-primary" onclick="clearAllData()" style="background: #ef4444;">🗑️ Clear All Data</button>
+            </div>
+
+            <!-- Table -->
+            <div class="card overflow-hidden">
+                <table id="ideasTable">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Votes</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Rows will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="text-center py-12" style="display: none;">
+                <p class="text-gray-500 text-lg">No ideas to manage yet.</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const STATE_KEY = 'ideas_platform_data';
+
+        function getState() {
+            const data = localStorage.getItem(STATE_KEY);
+            return data ? JSON.parse(data) : { ideas: [], votes: {} };
+        }
+
+        function setState(state) {
+            localStorage.setItem(STATE_KEY, JSON.stringify(state));
+        }
+
+        function renderTable() {
+            const state = getState();
+            const tbody = document.getElementById('tableBody');
+            const emptyState = document.getElementById('emptyState');
+
+            tbody.innerHTML = '';
+
+            if (state.ideas.length === 0) {
+                emptyState.style.display = 'block';
+                updateStats();
+                return;
+            }
+
+            emptyState.style.display = 'none';
+
+            state.ideas.forEach(idea => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="font-semibold text-gray-900">${idea.title}</td>
+                    <td><span class="badge badge-blue">${idea.category}</span></td>
+                    <td class="text-gray-600 text-sm max-w-xs truncate">${idea.description}</td>
+                    <td><span class="badge badge-green">${idea.votes}</span></td>
+                    <td class="text-gray-500 text-sm">${new Date(idea.createdAt).toLocaleDateString()}</td>
+                    <td>
+                        <button class="btn-danger" onclick="deleteIdea('${idea.id}')">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            updateStats();
+        }
+
+        function updateStats() {
+            const state = getState();
+            document.getElementById('totalIdeas').textContent = state.ideas.length;
+            
+            const totalVotes = state.ideas.reduce((sum, idea) => sum + idea.votes, 0);
+            document.getElementById('totalVotes').textContent = totalVotes;
+
+            const categories = {};
+            state.ideas.forEach(idea => {
+                categories[idea.category] = (categories[idea.category] || 0) + 1;
+            });
+
+            const topCategory = Object.keys(categories).length > 0
+                ? Object.entries(categories).sort((a, b) => b[1] - a[1])[0][0]
+                : '-';
+            document.getElementById('topCategory').textContent = topCategory;
+        }
+
+        function deleteIdea(ideaId) {
+            if (!confirm('Are you sure you want to delete this idea?')) return;
+
+            const state = getState();
+            state.ideas = state.ideas.filter(i => i.id !== ideaId);
+            delete state.votes[ideaId];
+            setState(state);
+            renderTable();
+        }
+
+        function exportData() {
+            const state = getState();
+            if (state.ideas.length === 0) {
+                alert('No ideas to export');
+                return;
+            }
+
+            const headers = ['Title', 'Category', 'Description', 'Votes', 'Date'];
+            const rows = state.ideas.map(idea => [
+                idea.title,
+                idea.category,
+                idea.description,
+                idea.votes,
+                new Date(idea.createdAt).toLocaleDateString()
+            ]);
+
+            const csv = [
+                headers.join(','),
+                ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+            ].join('\n');
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ideas-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function clearAllData() {
+            if (!confirm('Are you sure? This will delete all ideas and votes permanently.')) return;
+
+            localStorage.removeItem(STATE_KEY);
+            renderTable();
+        }
+
+        // Initial render
+        renderTable();
+    </script>
+</body>
+</html>

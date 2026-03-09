@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Idea Hub - Share Your Ideas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: white;
+            padding: 24px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 32px;
+        }
+        
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        h1 {
+            color: #1e40af;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        button {
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary {
+            background: #1e40af;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #1e3a8a;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(30, 64, 175, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #1f2937;
+        }
+        
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 24px;
+            align-items: start;
+        }
+        
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+        
+        input, textarea, select {
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #1e40af;
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            background: #1e40af;
+            color: white;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+        
+        .submit-btn:hover {
+            background: #1e3a8a;
+        }
+        
+        .ideas-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 8px 14px;
+            border-radius: 6px;
+            background: white;
+            color: #374151;
+            border: 1px solid #d1d5db;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .filter-btn.active {
+            background: #1e40af;
+            color: white;
+            border-color: #1e40af;
+        }
+        
+        .filter-btn:hover {
+            border-color: #1e40af;
+        }
+        
+        .idea-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        
+        .idea-card:hover {
+            border-color: #1e40af;
+            box-shadow: 0 4px 16px rgba(30, 64, 175, 0.15);
+        }
+        
+        .idea-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            gap: 12px;
+        }
+        
+        .idea-title {
+            color: #1f2937;
+            font-size: 18px;
+            font-weight: 700;
+            flex: 1;
+        }
+        
+        .idea-category {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        .idea-description {
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+        
+        .idea-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #f3f4f6;
+            padding-top: 12px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .vote-count {
+            color: #6b7280;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .vote-btn {
+            background: #f3f4f6;
+            color: #374151;
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid #d1d5db;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .vote-btn:hover {
+            background: #1e40af;
+            color: white;
+            border-color: #1e40af;
+        }
+        
+        .vote-btn.voted {
+            background: #1e40af;
+            color: white;
+            border-color: #1e40af;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #9ca3af;
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .modal-header {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 20px;
+        }
+        
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+        
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .admin-table th {
+            background: #f9fafb;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .admin-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .admin-table tr:hover {
+            background: #f9fafb;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 4px;
+        }
+        
+        .btn-danger {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .btn-danger:hover {
+            background: #fecaca;
+        }
+        
+        .btn-success {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+        
+        .btn-success:hover {
+            background: #bbf7d0;
+        }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background: #fef3c7;
+            color: #b45309;
+        }
+        
+        .status-approved {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+        
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .header-actions button {
+                width: 100%;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>💡 Idea Hub</h1>
+            <div class="header-actions">
+                <button class="btn-primary" onclick="showSubmitModal()">+ Submit Idea</button>
+                <button class="btn-secondary" onclick="toggleAdmin()">Admin Dashboard</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Main Content -->
+        <div id="mainContent">
+            <div class="ideas-section">
+                <div class="filter-bar">
+                    <button class="filter-btn active" onclick="filterIdeas('all')">All Ideas</button>
+                    <button class="filter-btn" onclick="filterIdeas('Product')">Product</button>
+                    <button class="filter-btn" onclick="filterIdeas('Startup')">Startup</button>
+                    <button class="filter-btn" onclick="filterIdeas('Improvement')">Improvement</button>
+                </div>
+                <div id="ideaList" class="ideas-section"></div>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="adminDashboard" style="display: none;">
+            <div class="form-card" style="margin-bottom: 24px;">
+                <h2 style="color: #1f2937; font-size: 24px; font-weight: 700; margin-bottom: 12px;">Admin Dashboard</h2>
+                <p style="color: #6b7280; margin-bottom: 20px;">Manage and review all submitted ideas</p>
+                
+                <div style="display: flex; gap: 12px; margin-bottom: 20px;">
+                    <button class="btn-primary" onclick="approveAllIdeas()">Approve All</button>
+                    <button class="btn-danger" onclick="deleteAllIdeas()">Delete All</button>
+                    <button class="btn-secondary" onclick="exportIdeas()">Export as CSV</button>
+                </div>
+                
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Votes</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit Idea Modal -->
+    <div id="submitModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Submit Your Idea</div>
+            <form id="ideaForm" onsubmit="submitIdea(event)">
+                <div class="form-group">
+                    <label for="ideaTitle">Idea Title *</label>
+                    <input type="text" id="ideaTitle" required placeholder="Give your idea a catchy title">
+                </div>
+                <div class="form-group">
+                    <label for="ideaCategory">Category *</label>
+                    <select id="ideaCategory" required>
+                        <option value="">Select a category</option>
+                        <option value="Product">Product</option>
+                        <option value="Startup">Startup</option>
+                        <option value="Improvement">Improvement</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="ideaDescription">Description *</label>
+                    <textarea id="ideaDescription" required placeholder="Describe your idea in detail..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeSubmitModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Submit Idea</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'ideaHubData';
+        const IDEAS_KEY = 'ideas';
+        const VOTES_KEY = 'votes';
+        let currentFilter = 'all';
+
+        function initializeStorage() {
+            if (!localStorage.getItem(STORAGE_KEY)) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    [IDEAS_KEY]: [],
+                    [VOTES_KEY]: {}
+                }));
+            }
+        }
+
+        function getStorageData() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        }
+
+        function saveStorageData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        function showSubmitModal() {
+            document.getElementById('submitModal').classList.add('active');
+        }
+
+        function closeSubmitModal() {
+            document.getElementById('submitModal').classList.remove('active');
+            document.getElementById('ideaForm').reset();
+        }
+
+        function submitIdea(event) {
+            event.preventDefault();
+            
+            const title = document.getElementById('ideaTitle').value.trim();
+            const category = document.getElementById('ideaCategory').value;
+            const description = document.getElementById('ideaDescription').value.trim();
+            
+            if (!title || !category || !description) return;
+            
+            const data = getStorageData();
+            const newIdea = {
+                id: generateId(),
+                title,
+                category,
+                description,
+                createdAt: new Date().toLocaleString(),
+                status: 'pending',
+                votes: 0
+            };
+            
+            data[IDEAS_KEY].push(newIdea);
+            saveStorageData(data);
+            
+            closeSubmitModal();
+            renderIdeas();
+        }
+
+        function renderIdeas() {
+            const data = getStorageData();
+            const ideas = data[IDEAS_KEY] || [];
+            const votes = data[VOTES_KEY] || {};
+            
+            const filteredIdeas = currentFilter === 'all' 
+                ? ideas 
+                : ideas.filter(idea => idea.category === currentFilter);
+            
+            const approvedIdeas = filteredIdeas.filter(idea => idea.status === 'approved');
+            const sortedIdeas = approvedIdeas.sort((a, b) => (votes[b.id] || 0) - (votes[a.id] || 0));
+            
+            const ideaList = document.getElementById('ideaList');
+            
+            if (sortedIdeas.length === 0) {
+                ideaList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>No ideas yet. Be the first to share!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            ideaList.innerHTML = sortedIdeas.map(idea => {
+                const voteCount = votes[idea.id] || 0;
+                const userVoted = localStorage.getItem(`vote_${idea.id}`) === 'true';
+                
+                return `
+                    <div class="idea-card">
+                        <div class="idea-header">
+                            <div class="idea-title">${escapeHtml(idea.title)}</div>
+                            <span class="idea-category">${escapeHtml(idea.category)}</span>
+                        </div>
+                        <div class="idea-description">${escapeHtml(idea.description)}</div>
+                        <div class="idea-footer">
+                            <span class="vote-count">👥 ${voteCount} votes</span>
+                            <button class="vote-btn ${userVoted ? 'voted' : ''}" onclick="toggleVote('${idea.id}')">
+                                ${userVoted ? '❤️ Liked' : '🤍 Like'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleVote(ideaId) {
+            const userVoted = localStorage.getItem(`vote_${ideaId}`) === 'true';
+            const data = getStorageData();
+            const votes = data[VOTES_KEY] || {};
+            
+            if (userVoted) {
+                votes[ideaId] = (votes[ideaId] || 1) - 1;
+                localStorage.removeItem(`vote_${ideaId}`);
+            } else {
+                votes[ideaId] = (votes[ideaId] || 0) + 1;
+                localStorage.setItem(`vote_${ideaId}`, 'true');
+            }
+            
+            data[VOTES_KEY] = votes;
+            saveStorageData(data);
+            renderIdeas();
+        }
+
+        function filterIdeas(category) {
+            currentFilter = category;
+            
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            renderIdeas();
+        }
+
+        function toggleAdmin() {
+            const mainContent = document.getElementById('mainContent');
+            const adminDash = document.getElementById('adminDashboard');
+            
+            mainContent.style.display = mainContent.style.display === 'none' ? 'block' : 'none';
+            adminDash.style.display = adminDash.style.display === 'none' ? 'block' : 'none';
+            
+            if (adminDash.style.display === 'block') {
+                renderAdminTable();
+            }
+        }
+
+        function renderAdminTable() {
+            const data = getStorageData();
+            const ideas = data[IDEAS_KEY] || [];
+            const votes = data[VOTES_KEY] || {};
+            
+            const adminTable = document.getElementById('adminTable');
+            adminTable.innerHTML = ideas.map(idea => `
+                <tr>
+                    <td>${escapeHtml(idea.title)}</td>
+                    <td>${escapeHtml(idea.category)}</td>
+                    <td>${votes[idea.id] || 0}</td>
+                    <td><span class="status-badge status-${idea.status}">${idea.status}</span></td>
+                    <td>
+                        ${idea.status === 'pending' ? `<button class="btn-sm btn-success" onclick="approveIdea('${idea.id}')">Approve</button>` : ''}
+                        <button class="btn-sm btn-danger" onclick="deleteIdea('${idea.id}')">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function approveIdea(ideaId) {
+            const data = getStorageData();
+            const idea = data[IDEAS_KEY].find(i => i.id === ideaId);
+            if (idea) {
+                idea.status = 'approved';
+                saveStorageData(data);
+                renderAdminTable();
+                renderIdeas();
+            }
+        }
+
+        function deleteIdea(ideaId) {
+            if (confirm('Are you sure you want to delete this idea?')) {
+                const data = getStorageData();
+                data[IDEAS_KEY] = data[IDEAS_KEY].filter(i => i.id !== ideaId);
+                delete data[VOTES_KEY][ideaId];
+                saveStorageData(data);
+                renderAdminTable();
+                renderIdeas();
+            }
+        }
+
+        function approveAllIdeas() {
+            const data = getStorageData();
+            data[IDEAS_KEY].forEach(idea => {
+                idea.status = 'approved';
+            });
+            saveStorageData(data);
+            renderAdminTable();
+            renderIdeas();
+        }
+
+        function deleteAllIdeas() {
+            if (confirm('This will delete all ideas. Are you sure?')) {
+                const data = getStorageData();
+                data[IDEAS_KEY] = [];
+                data[VOTES_KEY] = {};
+                saveStorageData(data);
+                renderAdminTable();
+                renderIdeas();
+            }
+        }
+
+        function exportIdeas() {
+            const data = getStorageData();
+            const ideas = data[IDEAS_KEY] || [];
+            const votes = data[VOTES_KEY] || {};
+            
+            let csv = 'Title,Category,Description,Status,Votes,Created\n';
+            csv += ideas.map(idea => {
+                return [
+                    `"${escapeHtml(idea.title).replace(/"/g, '""')}"`,
+                    idea.category,
+                    `"${escapeHtml(idea.description).replace(/"/g, '""')}"`,
+                    idea.status,
+                    votes[idea.id] || 0,
+                    idea.createdAt
+                ].join(',');
+            }).join('\n');
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ideas_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('submitModal');
+            if (event.target === modal) {
+                closeSubmitModal();
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeStorage();
+            renderIdeas();
+        });
+    </script>
+</body>
+</html>

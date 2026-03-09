@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Builder Directory - Find Talented Builders</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary: #7c3aed;
+            --primary-light: #ede9fe;
+            --secondary: #ec4899;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        
+        .card:hover {
+            box-shadow: 0 12px 24px rgba(124, 58, 237, 0.12);
+            transform: translateY(-4px);
+            border-color: var(--primary-light);
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary:hover {
+            background: #6d28d9;
+            transform: scale(1.02);
+        }
+        
+        .btn-secondary {
+            background: var(--primary-light);
+            color: var(--primary);
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        
+        .btn-secondary:hover {
+            background: #ddd6fe;
+        }
+        
+        .btn-secondary.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .tag {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 4px 4px 4px 0;
+        }
+        
+        .tag.frontend {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .tag.backend {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .tag.design {
+            background: #fce7f3;
+            color: #831843;
+        }
+        
+        .tag.fullstack {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px rgba(0,0,0,0.2);
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+        
+        .admin-link {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.3s;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .admin-link:hover {
+            transform: scale(1.1);
+            background: #6d28d9;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b border-gray-100">
+            <div class="max-w-6xl mx-auto px-4 py-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-900">🧑‍💻 Builder Directory</h1>
+                        <p class="text-gray-500 mt-1">Discover talented developers, designers & builders</p>
+                    </div>
+                    <button class="btn-primary" onclick="openProfileModal()">+ Add Profile</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-6xl mx-auto px-4 py-8">
+            <!-- Search & Filter -->
+            <div class="mb-8">
+                <input 
+                    type="text" 
+                    class="search-input mb-4" 
+                    id="searchInput" 
+                    placeholder="Search by name or skill..."
+                    onkeyup="filterProfiles()"
+                >
+                
+                <div class="flex gap-3 flex-wrap">
+                    <button class="btn-secondary active type-filter" data-type="all">All</button>
+                    <button class="btn-secondary type-filter" data-type="Developer">Developers</button>
+                    <button class="btn-secondary type-filter" data-type="Designer">Designers</button>
+                    <button class="btn-secondary type-filter" data-type="Founder">Founders</button>
+                </div>
+            </div>
+
+            <!-- Profiles Grid -->
+            <div id="profilesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Profiles will be rendered here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="text-center py-16">
+                <p class="text-gray-500 text-lg">No profiles found. Be the first to join!</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Add Your Profile</h2>
+            <form id="profileForm" onsubmit="submitProfile(event)">
+                <div>
+                    <label class="block text-sm font-600 text-gray-700 mb-2">Full Name</label>
+                    <input type="text" id="name" required placeholder="Your name">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-600 text-gray-700 mb-2">Role</label>
+                    <select id="role" required>
+                        <option value="">Select your role</option>
+                        <option value="Developer">Developer</option>
+                        <option value="Designer">Designer</option>
+                        <option value="Founder">Founder</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-600 text-gray-700 mb-2">Bio</label>
+                    <textarea id="bio" required placeholder="Tell us about yourself..." rows="3"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-600 text-gray-700 mb-2">Skills (comma-separated)</label>
+                    <input type="text" id="skills" required placeholder="React, Node.js, Design Systems...">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-600 text-gray-700 mb-2">Portfolio Link</label>
+                    <input type="url" id="portfolioLink" placeholder="https://yourportfolio.com">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-600 text-gray-700 mb-2">Social Link (Twitter/GitHub/LinkedIn)</label>
+                    <input type="url" id="socialLink" placeholder="https://twitter.com/yourhandle">
+                </div>
+
+                <div class="flex gap-3 mt-6">
+                    <button type="submit" class="btn-primary flex-1">Add Profile</button>
+                    <button type="button" class="btn-secondary flex-1" onclick="closeProfileModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Link -->
+    <a href="admin.html" class="admin-link" title="Admin Dashboard">⚙️</a>
+
+    <script>
+        const STATE_KEY = 'builder_directory_data';
+
+        function getState() {
+            const data = localStorage.getItem(STATE_KEY);
+            return data ? JSON.parse(data) : { profiles: [] };
+        }
+
+        function setState(state) {
+            localStorage.setItem(STATE_KEY, JSON.stringify(state));
+        }
+
+        function openProfileModal() {
+            document.getElementById('profileModal').classList.add('active');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').classList.remove('active');
+            document.getElementById('profileForm').reset();
+        }
+
+        function submitProfile(event) {
+            event.preventDefault();
+            const state = getState();
+
+            const profile = {
+                id: Date.now().toString(),
+                name: document.getElementById('name').value,
+                role: document.getElementById('role').value,
+                bio: document.getElementById('bio').value,
+                skills: document.getElementById('skills').value.split(',').map(s => s.trim()),
+                portfolioLink: document.getElementById('portfolioLink').value,
+                socialLink: document.getElementById('socialLink').value,
+                createdAt: new Date().toISOString()
+            };
+
+            state.profiles.unshift(profile);
+            setState(state);
+            closeProfileModal();
+            filterProfiles();
+        }
+
+        function renderProfiles(profilesToRender) {
+            const container = document.getElementById('profilesContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            container.innerHTML = '';
+
+            if (profilesToRender.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+
+            profilesToRender.forEach(profile => {
+                const initials = profile.name.split(' ').map(n => n[0]).join('').toUpperCase();
+                const card = document.createElement('div');
+                card.className = 'card p-6';
+                card.innerHTML = `
+                    <div class="flex items-start gap-4 mb-4">
+                        <div class="avatar">${initials}</div>
+                        <div class="flex-1">
+                            <h3 class="text-xl font-bold text-gray-900">${profile.name}</h3>
+                            <p class="text-sm text-gray-500">${profile.role}</p>
+                        </div>
+                    </div>
+
+                    <p class="text-gray-600 text-sm mb-4">${profile.bio}</p>
+
+                    <div class="mb-4">
+                        <p class="text-xs font-600 text-gray-500 mb-2">SKILLS</p>
+                        <div>
+                            ${profile.skills.map(skill => {
+                                const category = skill.toLowerCase();
+                                let tagClass = 'tag';
+                                if (category.includes('react') || category.includes('vue') || category.includes('angular')) tagClass += ' frontend';
+                                else if (category.includes('node') || category.includes('python') || category.includes('java')) tagClass += ' backend';
+                                else if (category.includes('figma') || category.includes('design')) tagClass += ' design';
+                                else tagClass += ' fullstack';
+                                return `<span class="${tagClass}">${skill}</span>`;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        ${profile.portfolioLink ? `<a href="${profile.portfolioLink}" target="_blank" class="btn-secondary flex-1 text-center">🔗 Portfolio</a>` : ''}
+                        ${profile.socialLink ? `<a href="${profile.socialLink}" target="_blank" class="btn-secondary flex-1 text-center">🌐 Social</a>` : ''}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterProfiles() {
+            const state = getState();
+            const searchText = document.getElementById('searchInput').value.toLowerCase();
+            const activeType = document.querySelector('.type-filter.active')?.dataset.type || 'all';
+
+            let filtered = state.profiles;
+
+            if (activeType !== 'all') {
+                filtered = filtered.filter(p => p.role === activeType);
+            }
+
+            if (searchText) {
+                filtered = filtered.filter(p => 
+                    p.name.toLowerCase().includes(searchText) ||
+                    p.bio.toLowerCase().includes(searchText) ||
+                    p.skills.some(s => s.toLowerCase().includes(searchText))
+                );
+            }
+
+            renderProfiles(filtered);
+        }
+
+        // Setup type filters
+        document.querySelectorAll('.type-filter').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.type-filter').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                filterProfiles();
+            });
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('profileModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('profileModal')) {
+                closeProfileModal();
+            }
+        });
+
+        // Initial render
+        filterProfiles();
+    </script>
+</body>
+</html>
